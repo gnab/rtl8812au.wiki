@@ -1,0 +1,31 @@
+**on your build system**
+<pre><code>
+cd rtl8812au
+export CROSS_COMPILE=$(HOME)/buildroot/output/host/bin/arm-buildroot-linux-uclibcgnueabihf-
+export KSRC=$(HOME)/buildroot/output/build/linux-custom
+export LD_LIBRARY_PATH=$(HOME)/buildroot/output/host/lib
+</code></pre>
+**edit the Makefile**
+<pre><code>
+CONFIG_PLATFORM_I386_PC = n  <- change this from y to n
+</code></pre>
+**add below line to Makefile somewhere near other CONFIG_PLATFORM entries**
+<pre><code>
+CONFIG_PLATFORM_ARM_RPI_CROSS = y
+</code></pre>
+**add below lines to Makefile somewhere near ifeq ($(CONFIG_PLATFORM_ARM_RPI),y)**
+<pre><code>
+ifeq ($(CONFIG_PLATFORM_ARM_RPI_CROSS), y)
+EXTRA_CFLAGS += -DCONFIG_LITTLE_ENDIAN
+ARCH := arm
+CROSS_COMPILE ?= arm-buildroot-linux-uclibcgnueabihf-
+KVER ?= $(shell uname -r)
+KSRC ?= /lib/modules/$(KVER)/build
+endif
+</code></pre>
+
+**Build**
+make
+
+
+
